@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お忘れ物ゼロ デモ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style>
+/* VOICE: calm commuter tool, a working app mock
+   IDEA: the phone and the watch on the desk beside a demo control panel
+   PICTURE: the live phone screen and watch face
+   COLOUR and TYPE: Tozai sky blue line colour, CUD orange for alerts; BIZ UDPGothic
+   LAYOUT: devices left, controls and log right; stacks under 860px */
+:root{color-scheme:light dark;--bg:light-dark(#F4F6F8,#0F1317);--ink:light-dark(#111418,#EEF1F4);--sub:light-dark(#4A525C,#B5BDC6);--line:light-dark(#C9D0D8,#2E3740);--card:light-dark(#FFFFFF,#1A2027);--sky:#009BBF;--skyd:light-dark(#006E88,#4FC3DD);--warn:#F6AA00;--alert:light-dark(#C43D00,#FF8A4C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'BIZ UDPGothic','Meiryo',sans-serif;overflow-x:clip}
+.band{padding:clamp(10px,1.6vw,20px) max(2.5vw,12px)}
+:root{--ph:clamp(440px,calc(100vh - 150px),720px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(20px,2.2vw,28px);line-height:1.15;margin:0 0 2px}
+.lead{color:var(--sub);margin:0 0 8px;font-size:14px}
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:start}
+.devices{display:flex;flex-direction:row;align-items:flex-end;gap:20px}
+.phone{width:350px;max-width:100%;height:var(--ph);flex:none;border-radius:40px;background:#111;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.scr{position:relative;height:100%;border-radius:28px;background:var(--card);overflow:hidden;display:flex;flex-direction:column}
+.sb{display:flex;justify-content:space-between;padding:10px 18px 4px;font-size:13px;color:var(--sub)}
+.ab{padding:6px 18px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.ab b{font-size:18px}.logo{width:28px;height:28px;border-radius:8px;background:var(--sky);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+.body{flex:1;overflow:auto;padding:14px 16px 18px}
+.btn{font:inherit;font-weight:700;min-height:48px;border:0;border-radius:12px;padding:0 16px;background:var(--sky);color:#fff;cursor:pointer;width:100%}
+.btn.sec{background:transparent;color:var(--skyd);border:2px solid var(--skyd)}
+button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.route{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer;background:var(--card);width:100%;text-align:left;font:inherit;color:inherit}
+.route .t{font-size:13px;color:var(--sub)}.route .r{font-size:20px;font-weight:700}
+.chip{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:1px 10px;background:light-dark(#E2F4F8,#123540);color:var(--skyd)}
+.h{font-size:15px;font-weight:700;margin:16px 0 8px}
+.items{display:flex;flex-wrap:wrap;gap:6px}
+.items span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:14px}
+.train{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer;background:var(--card);width:100%;text-align:left;font:inherit;color:inherit}
+.train[aria-pressed=true]{border-color:var(--sky);background:light-dark(#EAF7FA,#10303A)}
+.train .tm{font-size:24px;font-weight:700}.train .ds{font-weight:700}.train .nt{grid-column:2/4;font-size:13px;color:var(--sub)}
+.eta{border-radius:16px;background:var(--sky);color:#fff;padding:12px 14px}
+.eta .k{font-size:13px;opacity:.9}.eta .v{font-size:40px;font-weight:700;line-height:1.1}.eta .s{font-size:14px}
+.info{margin-top:10px;border-radius:12px;border:2px solid var(--warn);background:light-dark(#FFF6E0,#3A2C08);padding:8px 12px;font-size:14px}
+.info b{display:block}
+.src{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.src span{font-size:12px;border-radius:6px;padding:1px 8px;border:1px solid var(--line);color:var(--sub)}
+.src span.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.line{position:relative;margin:14px 0 0 8px;padding-left:22px}
+.line::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:6px;border-radius:3px;background:var(--sky)}
+.st{position:relative;font-size:14px;height:24px;display:flex;align-items:center;gap:8px;color:var(--sub)}
+.st::before{content:"";position:absolute;left:-20px;width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--sky)}
+.body.ride{overflow:hidden;display:flex;flex-direction:column;padding-bottom:0}
+.fix{flex:none;display:flex;flex-direction:column;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.fix .info,.fix .src,.fix .legend{margin-top:0}
+.rt{font-size:14px;color:var(--sub)}.rt b{color:var(--ink)}
+.fix .info{padding:6px 10px;font-size:13px;margin:0}
+.fix .info b{display:inline}
+.ai{border-radius:12px;border:2px solid var(--sky);background:light-dark(#EAF7FA,#10303A);padding:6px 10px;font-size:13px}
+.ai b{color:var(--skyd)}
+.eta .s2{font-size:13px;opacity:.95;display:block;margin-top:2px}
+.lw{flex:1;min-height:0;overflow:auto;padding:4px 0 16px}
+.eta .v{font-size:34px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:12px;font-size:13px;color:var(--sub);align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:4px}
+.legend .lc{background:var(--warn)}.legend .ls{border:3px solid #03AF7A}
+.gap{font-weight:700;color:var(--ink)}
+.st.past{opacity:.45}.st.dest{color:var(--ink);font-weight:700}
+.st.dest::before{background:var(--alert);border-color:var(--alert)}
+.st .at{margin-left:auto;font-size:13px}
+.sched{position:absolute;left:-10px;width:32px;height:32px;border-radius:50%;border:4px solid #03AF7A;background:transparent;transition:top .6s ease;z-index:1}
+.here{z-index:2;position:absolute;left:-5px;width:22px;height:22px;border-radius:50%;background:var(--warn);border:3px solid #fff;box-shadow:0 0 0 2px var(--warn);transition:top .6s ease}
+.toast{position:absolute;left:10px;right:10px;top:10px;background:light-dark(#FFFFFF,#22292F);color:var(--ink);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.3);padding:12px 14px;transform:translateY(-130%);transition:transform .35s ease;z-index:5;border-left:6px solid var(--alert)}
+.toast.show{transform:none}
+.toast b{font-size:16px}.toast p{margin:2px 0 0;font-size:14px}
+.watch{flex:none;width:200px;height:236px;border-radius:52px;background:#111;padding:16px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.wf{height:100%;border-radius:40px;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;transition:box-shadow .3s}
+.wf.buzz{animation:buzz .15s linear 6;box-shadow:inset 0 0 0 4px var(--warn)}
+@keyframes buzz{50%{transform:translateX(3px)}}
+.wf .a{font-size:13px;color:#BDE9F4}.wf .b{font-size:30px;font-weight:700;line-height:1.1}.wf .c{font-size:13px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.panel h2{font-size:20px;margin:0 0 10px}
+.ctrl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ctrl .btn{background:var(--ink);color:var(--card)}
+.clock{font-size:15px;color:var(--sub);margin:12px 0 0}
+.clock b{font-size:22px;color:var(--ink)}
+ol.log{list-style:none;margin:10px 0 0;padding:0;max-height:calc(100vh - 480px);min-height:90px;overflow:auto;border-top:1px solid var(--line)}
+ol.log li{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;display:grid;grid-template-columns:52px 1fr;gap:8px}
+ol.log li time{color:var(--sub);font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--sub);margin-top:14px}
+.steps{display:flex;gap:6px;margin:0 0 8px;flex-wrap:wrap}
+.steps span{font-size:13px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--sub)}
+.steps span.on{background:var(--sky);color:#fff;border-color:var(--sky)}
+@media(max-width:1100px){.stage{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.devices{flex-direction:column;align-items:center}:root{--ph:680px}}
+@media(prefers-reduced-motion:reduce){.here,.toast{transition:none}.wf.buzz{animation:none}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+<h1>お忘れ物ゼロ：降りる3分前に、持ち物を思い出す</h1>
+<p class="lead">乗った列車の位置と遅れから、AI（Nebius）が到着時刻を予測し、スマホとスマートウォッチに知らせます。右のボタンで、遅れや地下でのデータ欠落を試せます。</p>
+<div class="steps" id="steps"><span>1 経路を選ぶ</span><span>2 列車を選ぶ</span><span>3 乗車中</span><span>4 通知</span></div>
+<div class="stage">
+<div class="devices">
+ <div class="phone"><div class="scr">
+  <div class="toast" id="toast" role="status" aria-live="assertive"><b id="tt"></b><p id="tp"></p></div>
+  <div class="sb"><span id="sbt">10:00</span><span>4G ▮▮▮</span></div>
+  <div class="ab"><span class="logo">忘</span><b>お忘れ物ゼロ</b></div>
+  <div class="body" id="app"></div>
+ </div></div>
+ <div class="watch" aria-label="スマートウォッチの画面"><div class="wf" id="watch"></div></div>
+</div>
+<div class="panel">
+ <h2>デモの操作</h2>
+ <div class="ctrl">
+  <button class="btn" type="button" id="bPlay">再生（1秒＝1分）</button>
+  <button class="btn" type="button" id="bDelay">遅れを発生させる</button>
+  <button class="btn" type="button" id="bLoss">地下でデータ欠落</button>
+  <button class="btn" type="button" id="bReset">最初から</button>
+ </div>
+ <p class="clock">デモの時刻 <b id="clk">10:00</b>　<span id="state">停止中</span></p>
+ <ol class="log" id="log" aria-live="polite"></ol>
+ <p class="note">運行情報・時刻はすべてデモ用のサンプルです。実際の東京メトロの運行状況ではありません。本番では、利用条件を確認したうえで公共交通オープンデータセンター（ODPT）のAPIなど、許可されたデータを使います。</p>
+</div>
+</div>
+</div></div>
+<script>
+{
+const ST=['西船橋','原木中山','妙典','行徳','南行徳','浦安','葛西','西葛西','南砂町','東陽町','木場','門前仲町','茅場町','日本橋','大手町','竹橋','九段下','飯田橋','神楽坂','早稲田','高田馬場','落合','中野'];
+const OTEMACHI=ST.indexOf('大手町'),URAYASU=ST.indexOf('浦安');
+const ITEMS=['傘','社員証','ノートPC','イヤホン'];
+const TRAINS=[{dep:2,kind:'各停',dest:'中野行',no:'A1002'},{dep:6,kind:'各停',dest:'三鷹行（中野からJR線）',no:'A1006'},{dep:10,kind:'各停',dest:'中野行',no:'A1010'}];
+const PER=2; // 1駅あたりの分（サンプル）
+let S;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm=m=>{m=Math.round(m);return `${10+Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`};
+function reset(){clearInterval(S&&S.timer);S={screen:'home',t:0,train:null,delay:0,moved:0,hold:0,delayApplied:false,loss:false,notifyAt:null,notified:false,timer:null,arrived:false};$('log').innerHTML='';$('toast').classList.remove('show');log('デモを開始しました。経路を選んでください。');render()}
+function log(m){const li=document.createElement('li');li.innerHTML=`<time>${hm(S.t)}</time><span>${esc(m)}</span>`;$('log').prepend(li)}
+function pos(){return S.train?Math.min(S.moved/PER,ST.length-1):0}
+function sched(){if(!S.train)return 0;return Math.max(0,Math.min((S.t-S.train.dep)/PER,ST.length-1))}
+function simple(){return S.train?S.train.dep+(ST.length-1)*PER+S.delay:null}
+function spread(){return S.loss?2:1}
+function aiReason(p){if(S.loss)return '地下で位置データなし。経過時間と駅間の所要時間から推定中';if(S.delay&&p<OTEMACHI)return '遅れは大手町までに約2分回復する見込み';if(S.delay)return '遅延区間を通過。残りは時刻表どおりの見込み';return '遅れなし。時刻表どおりの到着見込み'}
+function eta(){if(!S.train)return null;const left=(ST.length-1)*PER-S.moved;return S.t+left+S.hold}
+function source(){return S.loss?(S.t%4<2?'GPS':'時刻表'):'運行データ'}
+function schedule(reason){const e=eta();const at=e-3;if(S.notifyAt===null){S.notifyAt=at;log(`到着予測 ${hm(e)}。${hm(at)}に通知を予約しました。`)}else if(at!==S.notifyAt){const old=S.notifyAt;S.notifyAt=at;log(`${reason}到着予測が${hm(e)}に変わったため、通知を${hm(old)}→${hm(at)}に予約し直しました。`)}}
+function tick(){S.t+=1;
+ if(S.screen==='ride'){if(S.hold>0&&pos()>=URAYASU&&pos()<OTEMACHI){S.hold--}else if(S.moved<(ST.length-1)*PER){S.moved++}const p=pos();
+  if(!S.notified&&S.t>=S.notifyAt){S.notified=true;notify()}
+  if(p>=ST.length-1&&!S.arrived){S.arrived=true;log('中野に到着しました。デモはここまでです。');stop()}}
+ render()}
+function play(){if(S.timer){stop();return}if(S.screen!=='ride'){log('先に経路と列車を選んでください。');return}S.timer=setInterval(tick,1000);$('state').textContent='再生中';$('bPlay').textContent='一時停止'}
+function stop(){clearInterval(S.timer);S.timer=null;$('state').textContent='停止中';$('bPlay').textContent='再生（1秒＝1分）'}
+function notify(){$('tt').textContent='あと3分で中野です';$('tp').textContent='持ち物チェック：'+ITEMS.join('・');$('toast').classList.add('show');const w=$('watch');w.classList.remove('buzz');void w.offsetWidth;w.classList.add('buzz');log('スマホとスマートウォッチに通知しました。');setTimeout(()=>$('toast').classList.remove('show'),6000)}
+function render(){
+ $('clk').textContent=hm(S.t);$('sbt').textContent=hm(S.t);
+ const idx={home:0,pick:1,ride:2}[S.screen]+(S.notified?1:0);
+ [...$('steps').children].forEach((s,i)=>s.classList.toggle('on',i===idx));
+ const a=$('app');a.classList.toggle('ride',S.screen==='ride');
+ if(S.screen==='home'){
+  a.innerHTML=`<p class="h" style="margin-top:0">保存した経路</p>
+  <button class="route" type="button" id="r1"><span class="t">通勤 ・ 東京メトロ東西線 中野方面</span><br><span class="r">西船橋 → 中野</span><br><span class="chip">降りる3分前に通知</span></button>
+  <p class="h">この経路の持ち物</p><div class="items">${ITEMS.map(i=>`<span>${esc(i)}</span>`).join('')}</div>
+  <p class="h">新しい経路</p><button class="btn sec" type="button" disabled>路線・乗車駅・降車駅を登録（デモでは省略）</button>`;
+  $('r1').onclick=()=>{S.screen='pick';log('経路「西船橋→中野」を選びました。');render()};
+  $('watch').innerHTML='<span class="a">お忘れ物ゼロ</span><span class="b">待機中</span><span class="c">経路を選ぶと開始</span>';
+ } else if(S.screen==='pick'){
+  a.innerHTML=`<p class="h" style="margin-top:0">西船橋 ホーム ・ 乗る列車を選んでください</p>
+  ${TRAINS.map((t,i)=>`<button class="train" type="button" data-i="${i}" aria-pressed="false"><span class="tm">${hm(t.dep)}</span><span class="ds">${esc(t.kind)} ${esc(t.dest)}</span><span class="chip">${i===0?'次':'あと'+(t.dep-S.t)+'分'}</span><span class="nt">列車番号 ${esc(t.no)}（サンプル）</span></button>`).join('')}
+  <p class="note">選ばなかったときは、時刻がいちばん近い列車を仮に選びます。</p>`;
+  a.querySelectorAll('.train').forEach(b=>b.onclick=()=>{S.train=TRAINS[+b.dataset.i];S.t=S.train.dep;S.screen='ride';log(`${hm(S.train.dep)}発 ${S.train.kind} ${S.train.dest} に乗車しました。`);schedule('');render()});
+  $('watch').innerHTML='<span class="a">西船橋</span><span class="b">列車を選択</span><span class="c">スマホで選んでください</span>';
+ } else {
+  const p=pos(),e=eta(),cur=Math.floor(p),src=source(),left=ST.length-1-p;
+  const top=p*24-2,sp=sched(),stop=sp*24-7,lag=Math.round((sp-p)*PER);
+  a.innerHTML=`<div class="fix"><div class="rt"><b>西船橋 → 中野</b> ・ ${S.train?hm(S.train.dep)+'発 '+esc(S.train.kind)+' '+esc(S.train.dest):''}</div><div class="eta"><span class="k">中野 到着予測（AI）</span><br><span class="v">${hm(e)}</span><br><span class="s">あと${Math.max(0,Math.ceil(left))}駅 ・ ${S.notified?'通知しました':'通知予約 '+hm(S.notifyAt)}</span><span class="s2">予測の幅 ${hm(e-spread())}〜${hm(e+spread())}${S.delay?' ・ 単純計算なら '+hm(simple()):''}</span></div><div class="ai"><b>AI予測（Nebius・デモ）</b> ${aiReason(p)}</div>
+  ${S.delay?`<div class="info"><b>東西線 遅延（デモ）</b> 浦安〜大手町 ${S.delay}分程度 ・ ${hm(S.t)}取得</div>`:''}
+  <div class="src"><span>位置の根拠</span>${['運行データ','GPS','時刻表'].map(x=>`<span class="${x===src?'on':''}">${x}</span>`).join('')}</div>
+  
+  <div class="legend"><span><i class="lc"></i>現在（遅れ反映）</span><span><i class="ls"></i>定刻</span><span class="gap">${lag>0?'定刻より約'+lag+'分遅れ':'定刻どおり'}</span></div></div>
+  <div class="lw" id="lw"><div class="line" id="ln">${ST.map((s,i)=>`<div class="st ${i<cur?'past':''} ${i===ST.length-1?'dest':''}">${esc(s)}${i===ST.length-1?'<span class="at">'+hm(e)+'</span>':''}</div>`).join('')}<span class="sched" style="top:${stop}px" aria-label="定刻の位置"></span><span class="here" style="top:${top}px" aria-label="現在の位置"></span></div></div>`;
+  const lw=$('lw');lw.scrollTop=Math.max(0,(top+stop)/2+14-lw.clientHeight/2);
+  $('watch').innerHTML=S.notified?`<span class="a">あと3分で中野</span><span class="b">持ち物</span><span class="c">${ITEMS.map(esc).join('・')}</span>`:`<span class="a">中野 到着予測</span><span class="b">${hm(e)}</span><span class="c">あと${Math.max(0,Math.ceil(left))}駅${S.delay?' ・ 遅れ'+S.delay+'分':''}</span>`;
+ }
+}
+$('bPlay').onclick=play;
+$('bReset').onclick=reset;
+$('bDelay').onclick=()=>{if(S.screen!=='ride'){log('先に列車を選んでください。');return}
+ if(pos()>=OTEMACHI){log('遅延区間（浦安〜大手町）はすでに通過済みのため、到着予測は変えません。');return}
+ S.delay+=5;S.hold+=3;log(`運行情報を取得：浦安〜大手町間で5分程度の遅れ（デモ）。`);log('AI（Nebius Token Factory）が予測：大手町までに約2分回復し、実際の遅れは約3分（デモ）。');schedule('AIの予測で');render()};
+$('bLoss').onclick=()=>{if(S.screen!=='ride'){log('先に列車を選んでください。');return}
+ S.loss=!S.loss;$('bLoss').textContent=S.loss?'データ欠落を戻す':'地下でデータ欠落';
+ log(S.loss?'運行データが取れなくなりました。GPSと時刻表で補います。':'運行データが取れるようになりました。');render()};
+reset();
+}
+</script>
+</body>
+</html>
