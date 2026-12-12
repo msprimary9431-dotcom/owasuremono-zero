@@ -8,7 +8,7 @@ A mock (demo) of an app where AI predicts your arrival from your train's positio
 
 ## デモ / Demo
 
-- GitHub Pages: `https://<ユーザー名>.github.io/owasuremono-zero/`
+- GitHub Pages: `https://github.com/msprimary9431-dotcom.github.io/owasuremono-zero/`
 - `index.html` をブラウザで開くだけでも動きます。/ You can also just open `index.html` in a browser.
 
 ### 操作 / How to use
